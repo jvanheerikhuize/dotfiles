@@ -8,6 +8,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # setup-git-identity.sh and setup-ssh.sh redefine SCRIPT_DIR at global scope
 # (needed for standalone execution); using _INSTALL_ROOT makes install.sh immune.
 _INSTALL_ROOT="${SCRIPT_DIR}"
+export DOTFILES_ROOT="${_INSTALL_ROOT}"   # custom package commands run their scripts from here
 PROFILES_DIR="${_INSTALL_ROOT}/profiles"
 DOTFILES_DIR="${_INSTALL_ROOT}/dotfiles"
 GNOME_SETTINGS="${_INSTALL_ROOT}/gnome/dconf.ini"

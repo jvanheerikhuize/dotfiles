@@ -9,7 +9,7 @@ packages:
     # Python development headers
     - python3-dev
 
-    # Node.js 22, npm and corepack (pnpm, yarn) from Ubuntu repos
+    # Node.js 22, npm and corepack from Ubuntu repos; the official build below takes precedence
     - nodejs
     - npm
     - node-corepack
@@ -64,6 +64,11 @@ packages:
     # uv: Python package, venv and tool manager
     - cmd: curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh   # .bashrc owns PATH
       idempotency_check: test -x "$HOME/.local/bin/uv"
+
+    # Official Node.js 22 in ~/.local/opt, first on PATH: Ubuntu's build lacks TypeScript type stripping
+    # (decision 2026-12-08). The apt nodejs above stays as a fallback for system services.
+    - cmd: bash "$DOTFILES_ROOT/src/install-node.sh" 22
+      idempotency_check: '"$HOME/.local/bin/node" -e "process.exit(process.features.typescript ? 0 : 1)"'
 
     # pnpm and yarn shims through corepack, in the user's bin
     - cmd: >-
