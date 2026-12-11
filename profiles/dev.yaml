@@ -68,10 +68,10 @@ packages:
     # Official Node.js 22 in ~/.local/opt, first on PATH: Ubuntu's build lacks TypeScript type stripping
     # (decision 2026-12-08). The apt nodejs above stays as a fallback for system services.
     - cmd: bash "$DOTFILES_ROOT/src/install-node.sh" 22
-      idempotency_check: '"$HOME/.local/bin/node" -e "process.exit(process.features.typescript ? 0 : 1)"'
+      idempotency_check: 'test -x "$HOME/.local/opt/node/bin/node" && test "$(readlink -f "$HOME/.local/bin/node")" = "$(readlink -f "$HOME/.local/opt/node/bin/node")" && "$HOME/.local/bin/node" -e "process.exit(process.features.typescript ? 0 : 1)"'
 
     # pnpm and yarn shims through corepack, in the user's bin
     - cmd: >-
         mkdir -p "$HOME/.local/bin" &&
         corepack enable --install-directory "$HOME/.local/bin" pnpm yarn
-      idempotency_check: test -e "$HOME/.local/bin/pnpm"
+      idempotency_check: 'test -x "$HOME/.local/bin/pnpm" && case "$(readlink -f "$HOME/.local/bin/pnpm")" in "$HOME/.local/opt/"*) exit 0;; *) exit 1;; esac'
