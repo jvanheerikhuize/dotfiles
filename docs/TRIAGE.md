@@ -37,7 +37,7 @@ VirtualBox stay apt.
 | ✅ | [`uv`](https://docs.astral.sh/uv/) | Fast Python package, venv and tool manager | installer in `~/.local/bin` | dev (custom) |
 | [ ] | [`rustup`](https://rustup.rs) | Rust toolchain installer and version manager | apt | dev |
 | ✅ | [`go`](https://go.dev) | Go compiler and toolchain | symlink into the `gemini-cli` snap | dev, apt `golang-go` (1.26) |
-| ✅ | [`nodejs`](https://nodejs.org) 22 | JavaScript runtime; the official build in `~/.local/opt/node` (`src/install-node.sh`) comes first on PATH because the Ubuntu build lacks TypeScript type stripping (2026-12-08) | official tarball + apt (Ubuntu archive) fallback | dev; remove NodeSource 20 source and `~/.local/bin/node.v20`, `n` |
+| ✅ | [`nodejs`](https://nodejs.org) 22 | JavaScript runtime; the official build in `~/.local/opt/node` (`src/install-node.sh`) comes first on PATH because the Ubuntu build lacks TypeScript type stripping (2026-12-08) | official tarball + apt (Ubuntu archive) fallback | dev + server; `src/install-node.sh` retires `~/.local/bin/{node.v20,n}` and re-links corepack shims |
 | ✅ | [`pnpm`](https://pnpm.io), [`yarn`](https://yarnpkg.com), [`corepack`](https://github.com/nodejs/corepack) | JavaScript package managers; corepack pins them per project | `~/.local/bin` | dev, apt `node-corepack` + `corepack enable` |
 | [ ] | [`shellcheck`](https://www.shellcheck.net) | Linter for shell scripts | apt | already in base |
 | ✅ | [`gitleaks`](https://github.com/gitleaks/gitleaks), [`semgrep`](https://semgrep.dev), [`trivy`](https://trivy.dev) | Secret scanner for git; static code analysis; vulnerability scanner for dependencies and images | loose binaries in `~/.local/bin` | stage 3 (agentic-workspace) |

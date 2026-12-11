@@ -28,5 +28,8 @@ if [ ! -x "$opt/$dir/bin/node" ]; then
 fi
 ln -sfn "$opt/$dir" "$opt/node"
 for b in node npm npx corepack; do ln -sfn "$opt/node/bin/$b" "$bin/$b"; done
+# Retire legacy `n` binaries and re-point corepack shims (pnpm, yarn) into ~/.local/opt/node
+rm -f "$bin/node.v20" "$bin/n"
+"$bin/corepack" enable --install-directory "$bin" pnpm yarn
 "$bin/node" -e 'if (!process.features.typescript) process.exit(1)'
 echo "install-node: $("$bin/node" --version) with TypeScript support in $opt/$dir"
