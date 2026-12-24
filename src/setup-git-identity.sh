@@ -28,8 +28,8 @@ GITCONFIG_LOCAL="${HOME}/.gitconfig.local"
 # Returns 0 if both user.name and user.email are already set globally.
 _git_identity_configured() {
   local name email
-  name=$(git config --global user.name 2>/dev/null || true)
-  email=$(git config --global user.email 2>/dev/null || true)
+  name=$(git config --global --includes user.name 2>/dev/null || true)
+  email=$(git config --global --includes user.email 2>/dev/null || true)
   [[ -n "$name" && -n "$email" ]]
 }
 
@@ -39,52 +39,13 @@ _valid_email() {
   [[ "$email" == *@*.* ]]
 }
 
-# Write a [user] stanza to ~/.gitconfig.local.
+# Set user.name and user.email in ~/.gitconfig.local, keeping its other settings.
 _write_gitconfig_local() {
   local name="$1"
   local email="$2"
-  cat > "$GITCONFIG_LOCAL" <<EOF
-[user]
-	name = ${name}
-	email = ${email}
-EOF
+  git config --file "$GITCONFIG_LOCAL" user.name "$name"
+  git config --file "$GITCONFIG_LOCAL" user.email "$email"
   log_info "Git identity written to ${GITCONFIG_LOCAL}"
-}
-
-# Ensure ~/.gitconfig is a real file that includes GITCONFIG_LOCAL.
-#
-# On Ubuntu 22.04 (git 2.34), when ~/.gitconfig is a symlink whose target
-# lives inside another git repository, git silently refuses to:
-#   - follow [include] directives from that symlink target, and
-#   - write through the symlink via `git config --global`.
-# Both failures are silent (exit 0), which makes them hard to debug.
-#
-# Fix: use direct shell I/O to replace the symlink with a real file that
-# contains the base settings (copied verbatim from the symlink target) plus
-# an explicit [include] section pointing to GITCONFIG_LOCAL via absolute path.
-# A real file at ~/.gitconfig is not subject to git's symlink restrictions.
-_register_gitconfig_include() {
-  local src tmp ident_name ident_email
-  # Resolve the symlink to get the base content source.
-  src=$(readlink -f "${HOME}/.gitconfig" 2>/dev/null || echo "${HOME}/.gitconfig")
-  tmp="${HOME}/.gitconfig.setup-$$"
-  ident_name=$(git config --file "${GITCONFIG_LOCAL}" user.name)
-  ident_email=$(git config --file "${GITCONFIG_LOCAL}" user.email)
-
-  # Build a real ~/.gitconfig:
-  #   1. Base settings (verbatim from the repo's dotfiles/.gitconfig, read via symlink).
-  #   2. [include] path = <absolute> — satisfies AC-005; also works on any system
-  #      where include processing is not restricted.
-  #   3. Direct [user] stanza — belt-and-suspenders for Ubuntu 22.04 / git 2.34
-  #      Docker environments where [include] processing is silently disabled (even
-  #      from real files) due to CVE-2022-24765 security patches.
-  # Direct settings in ~/.gitconfig are always read by `git config --global`.
-  { cat "$src"
-    printf '\n[include]\n\tpath = %s\n' "${GITCONFIG_LOCAL}"
-    printf '\n[user]\n\tname = %s\n\temail = %s\n' "${ident_name}" "${ident_email}"
-  } > "$tmp"
-  mv "$tmp" "${HOME}/.gitconfig"
-  log_info "~/.gitconfig written as real file (include + direct identity)"
 }
 
 # ---------------------------------------------------------------------------
@@ -96,8 +57,8 @@ setup_git_identity() {
   # AC-002 / AC-004: identity already present — nothing to do.
   if _git_identity_configured; then
     local cur_name cur_email
-    cur_name=$(git config --global user.name)
-    cur_email=$(git config --global user.email)
+    cur_name=$(git config --global --includes user.name)
+    cur_email=$(git config --global --includes user.email)
     log_info "Git identity already configured: ${cur_name} <${cur_email}>"
     return 0
   fi
@@ -144,9 +105,12 @@ setup_git_identity() {
   done
 
   _write_gitconfig_local "$name" "$email"
-  _register_gitconfig_include
-  log_info "git config user.name  = $(git config --global user.name 2>/dev/null || echo '(pending)')"
-  log_info "git config user.email = $(git config --global user.email 2>/dev/null || echo '(pending)')"
+  # An unmanaged ~/.gitconfig may lack the include; add it only in that case.
+  if ! _git_identity_configured; then
+    git config --global --add include.path "$GITCONFIG_LOCAL"
+  fi
+  log_info "git config user.name  = $(git config --global --includes user.name 2>/dev/null || echo '(pending)')"
+  log_info "git config user.email = $(git config --global --includes user.email 2>/dev/null || echo '(pending)')"
 }
 
 # ---------------------------------------------------------------------------

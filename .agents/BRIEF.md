@@ -15,7 +15,7 @@ dotfiles/
 ```
 
 ## Check
-`shellcheck install.sh src/*.sh && ./install.sh --profile dev --validate-only && ./install.sh --profile server --validate-only`
+`shellcheck install.sh src/*.sh tests/*.sh && tests/test-git-identity.sh && ./install.sh --profile dev --validate-only && ./install.sh --profile server --validate-only`
 
 ## Do not edit
 1. Nothing is generated. The README's verification record changes only after a real VM run.
