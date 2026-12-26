@@ -25,6 +25,9 @@ packages:
     # Git history rewriting
     - git-filter-repo
 
+    # Large binaries in Git (first used by asdlc-meta-presentations)
+    - git-lfs
+
     # Network analysis
     - nmap
     - tshark
